@@ -1,0 +1,787 @@
+﻿@page
+@model ProjectCapstone.Pages.Dashboard.AdminModel
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CDM Document Queue</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            width: 260px;
+            background: linear-gradient(135deg, #0d5c2f 0%, #1a8f4f 100%);
+            padding: 20px;
+            color: white;
+            z-index: 1000;
+            box-shadow: 4px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            text-align: center;
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            margin-bottom: 20px;
+        }
+
+        .sidebar-logo {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto 15px;
+            border-radius: 50%;
+            overflow: hidden;
+            background: white;
+            padding: 5px;
+            border: 3px solid rgba(255,255,255,0.3);
+        }
+
+            .sidebar-logo img {
+                width: 100%;
+                height: 100%;
+                object-fit: contain;
+            }
+
+        .sidebar-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-top: 10px;
+        }
+
+        .sidebar-header p {
+            font-size: 13px;
+            opacity: 0.8;
+            margin: 5px 0 0 0;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: white;
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+            .nav-link:hover, .nav-link.active {
+                background: rgba(255,255,255,0.2);
+                transform: translateX(5px);
+            }
+
+            .nav-link i {
+                margin-right: 12px;
+                width: 20px;
+            }
+
+        .main-content {
+            margin-left: 260px;
+            padding: 20px;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .welcome-text h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .admin-badge {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 20px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s;
+        }
+
+            .stat-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .stat-card.pending .stat-icon {
+            background: #fff3cd;
+            color: #f39c12;
+        }
+
+        .stat-card.processing .stat-icon {
+            background: #d1ecf1;
+            color: #17a2b8;
+        }
+
+        .stat-card.ready .stat-icon {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+        .stat-card.total .stat-icon {
+            background: #e7e3fc;
+            color: #667eea;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 14px;
+        }
+
+        .content-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-header-custom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .filter-dropdown {
+            padding: 8px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .request-card {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: all 0.3s;
+        }
+
+            .request-card:hover {
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+                transform: translateX(5px);
+            }
+
+        .request-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .document-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2d3748;
+            margin: 0;
+        }
+
+        .status-badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-processing {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .request-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .detail-item {
+            font-size: 13px;
+            color: #718096;
+        }
+
+            .detail-item strong {
+                color: #2d3748;
+            }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s;
+        }
+
+            .btn-action:hover {
+                transform: translateY(-2px);
+            }
+
+        .btn-view {
+            background: #e7e3fc;
+            color: #667eea;
+        }
+
+            .btn-view:hover {
+                background: #667eea;
+                color: white;
+            }
+
+        .btn-process {
+            background: #d1ecf1;
+            color: #17a2b8;
+        }
+
+            .btn-process:hover {
+                background: #17a2b8;
+                color: white;
+            }
+
+        .btn-approve {
+            background: #d4edda;
+            color: #28a745;
+        }
+
+            .btn-approve:hover {
+                background: #28a745;
+                color: white;
+            }
+
+        .btn-revoke {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+
+            .btn-revoke:hover {
+                background: #dc3545;
+                color: white;
+            }
+
+        .btn-reprocess {
+            background: #cfe2ff;
+            color: #0d6efd;
+        }
+
+            .btn-reprocess:hover {
+                background: #0d6efd;
+                color: white;
+            }
+
+        .logout-btn {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .section-content {
+            display: none;
+        }
+
+            .section-content.active {
+                display: block;
+            }
+
+        .chart-container {
+            position: relative;
+            height: 400px;
+            margin-top: 20px;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+        @@media (max-width: 1200px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div style="width: 60px; height: 60px; margin: 0 auto 15px; border-radius: 50%; overflow: hidden; background: white; padding: 5px;">
+                <img src="~/images/cdm-logo.png" alt="CDM Logo" style="width: 100%; height: 100%; object-fit: contain;">
+            </div>
+            <h3>CDM Document Request</h3>
+            <p>Admin Portal</p>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item">
+                <a class="nav-link active" onclick="showSection(event, 'overview')">
+                    <i class="fas fa-home"></i>
+                    Overview
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection(event, 'requests')">
+                    <i class="fas fa-list"></i>
+                    All Requests
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection(event, 'analytics')">
+                    <i class="fas fa-chart-pie"></i>
+                    Analytics
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection(event, 'students')">
+                    <i class="fas fa-users"></i>
+                    Students
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" onclick="showSection(event, 'history')">
+                    <i class="fas fa-history"></i>
+                    History
+                </a>
+            </li>
+        </ul>
+
+        <div class="logout-btn">
+            <a href="/Logout" class="nav-link">
+                <i class="fas fa-sign-out-alt"></i>
+                Logout
+            </a>
+        </div>
+    </div>
+
+    <div class="main-content">
+        <div class="top-bar">
+            <div class="welcome-text">
+                <h2>
+                    Admin Dashboard
+                    <span class="admin-badge">ADMINISTRATOR</span>
+                </h2>
+                <p style="color: #718096; margin: 5px 0 0 0;">@DateTime.Now.ToString("dddd, MMMM dd, yyyy")</p>
+            </div>
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;">@Model.FullName</div>
+                    <div style="font-size: 13px; color: #718096;">@Model.Email</div>
+                </div>
+                <div class="user-avatar">
+                    @Model.FullName.Substring(0, 1)
+                </div>
+            </div>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="overview-section" class="section-content active">
+            <div class="stats-grid">
+                <div class="stat-card pending">
+                    <div class="stat-icon"><i class="fas fa-clock"></i></div>
+                    <div class="stat-value">@Model.PendingCount</div>
+                    <div class="stat-label">Pending Requests</div>
+                </div>
+                <div class="stat-card processing">
+                    <div class="stat-icon"><i class="fas fa-spinner"></i></div>
+                    <div class="stat-value">@Model.ProcessingCount</div>
+                    <div class="stat-label">Processing</div>
+                </div>
+                <div class="stat-card ready">
+                    <div class="stat-icon"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-value">@Model.ReadyCount</div>
+                    <div class="stat-label">Ready for Pickup</div>
+                </div>
+                <div class="stat-card total">
+                    <div class="stat-icon"><i class="fas fa-file-alt"></i></div>
+                    <div class="stat-value">@Model.TotalRequests</div>
+                    <div class="stat-label">Total Requests</div>
+                </div>
+            </div>
+
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title">Recent Activity</h3>
+                </div>
+                <p style="color: #718096;">Manage and process student document requests efficiently</p>
+            </div>
+        </div>
+
+        <!-- All Requests Section -->
+        <div id="requests-section" class="section-content">
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title">Document Requests</h3>
+                    <select class="filter-dropdown" onchange="filterRequests(this.value)">
+                        <option value="all">All Requests</option>
+                        <option value="Pending">Pending Only</option>
+                        <option value="Processing">Processing Only</option>
+                        <option value="Ready">Ready Only</option>
+                    </select>
+                </div>
+
+                <div id="requests-container">
+                    @if (Model.AllRequests != null && Model.AllRequests.Count > 0)
+                    {
+                        foreach (var request in Model.AllRequests)
+                        {
+                            <div class="request-card" data-status="@request.Status">
+                                <div class="request-header">
+                                    <div>
+                                        <h4 class="document-title">@request.DocumentType</h4>
+                                        <p style="font-size: 13px; color: #718096; margin: 5px 0 0 0;">
+                                            <i class="fas fa-hashtag"></i> @request.QueueNumber
+                                        </p>
+                                    </div>
+                                    <span class="status-badge status-@request.Status.ToLower()">@request.Status</span>
+                                </div>
+
+                                <div class="request-details">
+                                    <div class="detail-item">
+                                        <strong>Student:</strong> @request.StudentName
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong>Student #:</strong> @request.StudentNumber
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong>Purpose:</strong> @request.Purpose
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong>Copies:</strong> @request.Quantity
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong>Requested:</strong> @request.RequestDate.ToString("yyyy-MM-dd")
+                                    </div>
+                                    <div class="detail-item">
+                                        <strong>Email:</strong> @request.StudentEmail
+                                    </div>
+                                </div>
+
+                                <div class="action-buttons">
+                                    <form method="post" asp-page-handler="UpdateStatus" style="display: contents;">
+                                        <input type="hidden" name="requestId" value="@request.RequestId" />
+                                        <button type="button" class="btn-action btn-view" onclick="alert('View details for @request.QueueNumber')">
+                                            <i class="fas fa-eye"></i> View
+                                        </button>
+                                        @if (request.Status == "Pending")
+                                        {
+                                            <button type="submit" name="newStatus" value="Processing" class="btn-action btn-process">
+                                                <i class="fas fa-clock"></i> Process
+                                            </button>
+                                        }
+                                        @if (request.Status == "Processing")
+                                        {
+                                            <button type="submit" name="newStatus" value="Ready" class="btn-action btn-approve">
+                                                <i class="fas fa-check"></i> Approve
+                                            </button>
+                                        }
+                                        @if (request.Status == "Ready")
+                                        {
+                                            <button type="submit" name="newStatus" value="Completed" class="btn-action btn-reprocess">
+                                                <i class="fas fa-check-double"></i> Complete
+                                            </button>
+                                        }
+                                        <button type="submit" name="newStatus" value="Cancelled" class="btn-action btn-revoke" onclick="return confirm('Cancel this request?')">
+                                            <i class="fas fa-ban"></i> Reject
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div style="text-align: center; padding: 60px; color: #718096;">
+                            <i class="fas fa-inbox" style="font-size: 64px; opacity: 0.3; margin-bottom: 20px;"></i>
+                            <h4>No pending requests</h4>
+                            <p>All clear! No requests to process at the moment.</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- Analytics Section -->
+        <div id="analytics-section" class="section-content">
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title">
+                        <i class="fas fa-chart-pie me-2"></i>
+                        Document Request Analytics
+                    </h3>
+                </div>
+
+                <div class="analytics-grid">
+                    <div>
+                        <h5 style="margin-bottom: 15px; color: #2d3748;">Most Requested Documents</h5>
+                        <div class="chart-container">
+                            <canvas id="documentPieChart"></canvas>
+                        </div>
+                    </div>
+                    <div>
+                        <h5 style="margin-bottom: 15px; color: #2d3748;">Request Status Distribution</h5>
+                        <div class="chart-container">
+                            <canvas id="statusBarChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <h5 style="margin-bottom: 15px; color: #2d3748;">Requests Over Time</h5>
+                    <div class="chart-container">
+                        <canvas id="timelineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Students Section -->
+        <div id="students-section" class="section-content">
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title">Student Management</h3>
+                </div>
+                <p style="color: #718096;">Student management features coming soon...</p>
+            </div>
+        </div>
+
+        <!-- History Section -->
+        <div id="history-section" class="section-content">
+            <div class="content-card">
+                <div class="card-header-custom">
+                    <h3 class="card-title">Request History</h3>
+                </div>
+                <div id="history-container">
+                    <p style="text-align: center; color: #718096; padding: 40px;">Loading history...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function showSection(event, sectionName) {
+            if (event) event.preventDefault();
+
+            document.querySelectorAll('.section-content').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+
+            document.getElementById(sectionName + '-section').classList.add('active');
+            if (event && event.target) {
+                event.target.closest('.nav-link').classList.add('active');
+            }
+
+            if (sectionName === 'analytics') {
+                setTimeout(initCharts, 100);
+            }
+            if (sectionName === 'history') {
+                loadHistory();
+            }
+        }
+
+        function filterRequests(status) {
+            const cards = document.querySelectorAll('.request-card');
+            cards.forEach(card => {
+                if (status === 'all' || card.dataset.status === status) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+
+        function initCharts() {
+            // Pie Chart - Most Requested Documents
+            const pieCtx = document.getElementById('documentPieChart').getContext('2d');
+            new Chart(pieCtx, {
+                type: 'pie',
+                data: {
+                    labels: @Html.Raw(Model.GetDocumentTypesJson()),
+                    datasets: [{
+                        data: @Html.Raw(Model.GetDocumentCountsJson()),
+                        backgroundColor: ['#667eea', '#f093fb', '#4facfe', '#43e97b', '#fa709a', '#fee140', '#30cfd0']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+
+            // Bar Chart - Status Distribution
+            const barCtx = document.getElementById('statusBarChart').getContext('2d');
+            new Chart(barCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Pending', 'Processing', 'Ready', 'Completed'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [@Model.PendingCount, @Model.ProcessingCount, @Model.ReadyCount, @Model.TotalRequests - @Model.PendingCount - @Model.ProcessingCount - @Model.ReadyCount],
+                        backgroundColor: ['#f39c12', '#17a2b8', '#28a745', '#007bff']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+
+            // Line Chart - Timeline (mock data)
+            const lineCtx = document.getElementById('timelineChart').getContext('2d');
+            new Chart(lineCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Requests',
+                        data: [12, 19, 15, 25, 22, 30],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+
+        async function loadHistory() {
+            const container = document.getElementById('history-container');
+            container.innerHTML = '<p style="text-align: center; padding: 40px;">History feature - showing completed requests...</p>';
+        }
+    </script>
+</body>
+</html>
